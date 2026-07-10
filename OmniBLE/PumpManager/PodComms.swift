@@ -124,6 +124,27 @@ public class PodComms: CustomDebugStringConvertible {
         podStateLock.unlock()
     }
 
+    /// WatchPod loan: stop bidding for the pod's connection. Removes the pod from
+    /// the auto-connect set (which also cancels any current/pending connection via
+    /// updateConnections) while leaving podState, pairing and keys fully intact —
+    /// the deliberate-release half of the loan handoff. Reverse of rearmConnection().
+    public func releaseConnection() {
+        if let bleIdentifier = podState?.bleIdentifier {
+            self.log.default("Loan release: removing %{public}@ from auto-connect ids", bleIdentifier)
+            bluetoothManager.disconnectFromDevice(uuidString: bleIdentifier)
+        }
+    }
+
+    /// WatchPod loan: resume bidding for the pod's connection after a loan ends.
+    /// Re-adds the pod to the auto-connect set; the standing connect resumes and
+    /// the session re-establishes on next contact (pod-side EAP resynchronization).
+    public func rearmConnection() {
+        if let bleIdentifier = podState?.bleIdentifier {
+            self.log.default("Loan reclaim: re-adding %{public}@ to auto-connect ids", bleIdentifier)
+            bluetoothManager.connectToDevice(uuidString: bleIdentifier)
+        }
+    }
+
     public func forgetPod() {
         if let manager = manager {
             self.log.default("Removing %{public}@ from auto-connect ids", manager.peripheral)

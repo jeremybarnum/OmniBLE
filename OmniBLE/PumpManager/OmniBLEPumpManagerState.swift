@@ -32,6 +32,11 @@ public struct OmniBLEPumpManagerState: RawRepresentable, Equatable {
 
     public var silencePod: Bool
 
+    /// WatchPod loan: true while the phone has deliberately released the pod's
+    /// connection (loaned to the watch). Persisted so an app relaunch mid-loan
+    /// does NOT silently re-arm auto-connect and steal the pod back.
+    public var podConnectionReleased: Bool
+
     public var confirmationBeeps: BeepPreference
     
     public var controllerId: UInt32 = 0
@@ -99,6 +104,7 @@ public struct OmniBLEPumpManagerState: RawRepresentable, Equatable {
         self.basalSchedule = basalSchedule
         self.unstoredDoses = []
         self.silencePod = false
+        self.podConnectionReleased = false
         self.confirmationBeeps = .manualCommands
         if controllerId != nil && podId != nil {
             self.controllerId = controllerId!
@@ -196,6 +202,7 @@ public struct OmniBLEPumpManagerState: RawRepresentable, Equatable {
         }
 
         self.silencePod = rawValue["silencePod"] as? Bool ?? false
+        self.podConnectionReleased = rawValue["podConnectionReleased"] as? Bool ?? false
 
         if let rawBeeps = rawValue["confirmationBeeps"] as? BeepPreference.RawValue, let confirmationBeeps = BeepPreference(rawValue: rawBeeps) {
             self.confirmationBeeps = confirmationBeeps
@@ -252,6 +259,7 @@ public struct OmniBLEPumpManagerState: RawRepresentable, Equatable {
             "basalSchedule": basalSchedule.rawValue,
             "unstoredDoses": unstoredDoses.map { $0.rawValue },
             "silencePod": silencePod,
+            "podConnectionReleased": podConnectionReleased,
             "confirmationBeeps": confirmationBeeps.rawValue,
             "activeAlerts": activeAlerts.map { $0.rawValue },
             "podAttachmentConfirmed": podAttachmentConfirmed,
@@ -306,6 +314,7 @@ extension OmniBLEPumpManagerState: CustomDebugStringConvertible {
             "* lastPumpDataReportDate: \(String(describing: lastPumpDataReportDate))",
             "* isPumpDataStale: \(String(describing: isPumpDataStale))",
             "* silencePod: \(String(describing: silencePod))",
+            "* podConnectionReleased: \(String(describing: podConnectionReleased))",
             "* confirmationBeeps: \(String(describing: confirmationBeeps))",
             "* controllerId: \(String(format: "%08X", controllerId))",
             "* podId: \(String(format: "%08X", podId))",
