@@ -194,7 +194,23 @@ class BluetoothManager: NSObject {
             log.debug("Skipping updateConnections until state is poweredOn")
             return
         }
-        
+
+        // Materialize auto-connect IDs we have no peripheral reference for. This
+        // happens when an ID is (re-)added while the central is already powered
+        // on — e.g. a deliberate loan reclaim (PumpConnectionLendable) — because
+        // the retrieve/scan bootstrap otherwise lives only in
+        // centralManagerDidUpdateState. Mirrors that handler's policy.
+        if !hasDiscoveredAllAutoConnectDevices {
+            let knownIDs = devices.map { $0.manager.peripheral.identifier.uuidString }
+            let missingIDs = autoConnectIDs.subtracting(knownIDs).compactMap { UUID(uuidString: $0) }
+            if !missingIDs.isEmpty {
+                for peripheral in manager.retrievePeripherals(withIdentifiers: missingIDs) {
+                    log.default("updateConnections: materializing known peripheral %{public}@", peripheral)
+                    addPeripheral(peripheral, podAdvertisement: nil)
+                }
+            }
+        }
+
         for device in devices {
             let peripheral = device.manager.peripheral
             if autoConnectIDs.contains(peripheral.identifier.uuidString) {
@@ -208,6 +224,14 @@ class BluetoothManager: NSObject {
                     manager.cancelPeripheralConnection(peripheral)
                 }
             }
+        }
+
+        // Scan as the fallback for auto-connect devices retrievePeripherals
+        // couldn't supply (again mirroring centralManagerDidUpdateState).
+        if !hasDiscoveredAllAutoConnectDevices && !manager.isScanning {
+            startScanning()
+        } else if !discoveryModeEnabled && manager.isScanning && hasDiscoveredAllAutoConnectDevices {
+            stopScanning()
         }
     }
 
