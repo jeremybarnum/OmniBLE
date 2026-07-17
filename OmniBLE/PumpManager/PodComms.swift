@@ -128,6 +128,8 @@ public class PodComms: CustomDebugStringConvertible {
     /// the auto-connect set (which also cancels any current/pending connection via
     /// updateConnections) while leaving podState, pairing and keys fully intact —
     /// the deliberate-release half of the loan handoff. Reverse of rearmConnection().
+    // PODLOAN: BLE-layer disarm of the standing auto-connect (see
+    // OmniBLEPumpManager+PodLoan.swift for the feature's footprint).
     public func releaseConnection() {
         if let bleIdentifier = podState?.bleIdentifier {
             self.log.default("Loan release: removing %{public}@ from auto-connect ids", bleIdentifier)
@@ -138,6 +140,7 @@ public class PodComms: CustomDebugStringConvertible {
     /// WatchPod loan: resume bidding for the pod's connection after a loan ends.
     /// Re-adds the pod to the auto-connect set; the standing connect resumes and
     /// the session re-establishes on next contact (pod-side EAP resynchronization).
+    // PODLOAN: re-arm after a loan ends (reverse of releaseConnection).
     public func rearmConnection() {
         if let bleIdentifier = podState?.bleIdentifier {
             self.log.default("Loan reclaim: re-adding %{public}@ to auto-connect ids", bleIdentifier)

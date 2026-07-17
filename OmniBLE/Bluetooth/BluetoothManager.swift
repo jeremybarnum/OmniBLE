@@ -195,7 +195,7 @@ class BluetoothManager: NSObject {
             return
         }
 
-        // Materialize auto-connect IDs we have no peripheral reference for. This
+        // PODLOAN — materialize auto-connect IDs we have no peripheral reference for. This
         // happens when an ID is (re-)added while the central is already powered
         // on — e.g. a deliberate loan reclaim (PumpConnectionLendable) — because
         // the retrieve/scan bootstrap otherwise lives only in
@@ -226,7 +226,7 @@ class BluetoothManager: NSObject {
             }
         }
 
-        // Scan as the fallback for auto-connect devices retrievePeripherals
+        // PODLOAN — scan as the fallback for auto-connect devices retrievePeripherals
         // couldn't supply (again mirroring centralManagerDidUpdateState).
         if !hasDiscoveredAllAutoConnectDevices && !manager.isScanning {
             startScanning()

@@ -97,7 +97,7 @@ public class OmniBLEPumpManager: DeviceManager {
         self.podComms.delegate = self
         self.podComms.messageLogger = self
 
-        // A loan was active when the app last ran: honor the persisted release so
+        // PODLOAN — a loan was active when the app last ran: honor the persisted release so
         // relaunch does not silently re-arm auto-connect and steal the pod back
         // from the watch. (PodComms.init arms auto-connect unconditionally; this
         // immediately disarms it again on the same serial queue.)
@@ -113,33 +113,6 @@ public class OmniBLEPumpManager: DeviceManager {
         }
 
         self.init(state: state)
-    }
-
-    // MARK: - Pod connection loan (WatchPod)
-
-    /// True while the pod's connection is deliberately released (on loan).
-    public var isConnectionReleased: Bool {
-        return state.podConnectionReleased
-    }
-
-    /// Deliberately stop bidding for the pod's BLE connection so another
-    /// controller (the watch) can hold it uncontested. Pod state, pairing and
-    /// keys are untouched; persisted across relaunches. Reverse: reclaimConnection().
-    public func releaseConnection() {
-        setState { (state) in
-            state.podConnectionReleased = true
-        }
-        podComms.releaseConnection()
-    }
-
-    /// Resume bidding for the pod's BLE connection after a loan ends. The
-    /// standing connect re-arms; the session re-establishes on next contact and
-    /// the next status poll resynchronizes state.
-    public func reclaimConnection() {
-        setState { (state) in
-            state.podConnectionReleased = false
-        }
-        podComms.rearmConnection()
     }
 
     public var deviceBLEName: String? {
@@ -165,7 +138,10 @@ public class OmniBLEPumpManager: DeviceManager {
         return lockedState.value
     }
 
-    private func setState(_ changes: (_ state: inout OmniBLEPumpManagerState) -> Void) -> Void {
+    // PODLOAN: internal (not private) so OmniBLEPumpManager+PodLoan.swift —
+    // the ringfenced pod-loan extension — can mutate state. Sole loan-driven
+    // visibility change in this file.
+    func setState(_ changes: (_ state: inout OmniBLEPumpManagerState) -> Void) -> Void {
         return setStateWithResult(changes)
     }
 
@@ -2693,10 +2669,3 @@ extension FaultEventCode {
     }
 }
 
-
-// MARK: - PumpConnectionLendable
-
-extension OmniBLEPumpManager: PumpConnectionLendable {
-    // isConnectionReleased / releaseConnection / reclaimConnection are
-    // implemented in the main class body (MARK: Pod connection loan).
-}

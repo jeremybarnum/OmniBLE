@@ -35,6 +35,9 @@ public struct OmniBLEPumpManagerState: RawRepresentable, Equatable {
     /// WatchPod loan: true while the phone has deliberately released the pod's
     /// connection (loaned to the watch). Persisted so an app relaunch mid-loan
     /// does NOT silently re-arm auto-connect and steal the pod back.
+    /// PODLOAN: persisted so a relaunch mid-loan cannot silently re-arm
+    /// auto-connect and steal the pod back from the watch (see
+    /// OmniBLEPumpManager+PodLoan.swift for the feature's footprint).
     public var podConnectionReleased: Bool
 
     public var confirmationBeeps: BeepPreference
@@ -104,7 +107,7 @@ public struct OmniBLEPumpManagerState: RawRepresentable, Equatable {
         self.basalSchedule = basalSchedule
         self.unstoredDoses = []
         self.silencePod = false
-        self.podConnectionReleased = false
+        self.podConnectionReleased = false   // PODLOAN
         self.confirmationBeeps = .manualCommands
         if controllerId != nil && podId != nil {
             self.controllerId = controllerId!
@@ -202,7 +205,7 @@ public struct OmniBLEPumpManagerState: RawRepresentable, Equatable {
         }
 
         self.silencePod = rawValue["silencePod"] as? Bool ?? false
-        self.podConnectionReleased = rawValue["podConnectionReleased"] as? Bool ?? false
+        self.podConnectionReleased = rawValue["podConnectionReleased"] as? Bool ?? false   // PODLOAN
 
         if let rawBeeps = rawValue["confirmationBeeps"] as? BeepPreference.RawValue, let confirmationBeeps = BeepPreference(rawValue: rawBeeps) {
             self.confirmationBeeps = confirmationBeeps
@@ -259,7 +262,7 @@ public struct OmniBLEPumpManagerState: RawRepresentable, Equatable {
             "basalSchedule": basalSchedule.rawValue,
             "unstoredDoses": unstoredDoses.map { $0.rawValue },
             "silencePod": silencePod,
-            "podConnectionReleased": podConnectionReleased,
+            "podConnectionReleased": podConnectionReleased,   // PODLOAN
             "confirmationBeeps": confirmationBeeps.rawValue,
             "activeAlerts": activeAlerts.map { $0.rawValue },
             "podAttachmentConfirmed": podAttachmentConfirmed,
