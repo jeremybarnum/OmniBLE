@@ -119,7 +119,9 @@ public class OmniBLEPumpManager: DeviceManager {
         return self.podComms.manager?.peripheral.name
     }
 
-    private var podComms: PodComms {
+    // PODLOAN: internal (not private) so OmniBLEPumpManager+PodLoan.swift can
+    // release/re-arm the connection. Module-internal only.
+    var podComms: PodComms {
         get {
             return lockedPodComms.value
         }

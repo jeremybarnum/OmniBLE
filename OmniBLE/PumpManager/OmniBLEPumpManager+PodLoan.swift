@@ -14,9 +14,11 @@
 //
 //  COMPLETE FOOTPRINT — audit the whole feature with:  grep -rn "PODLOAN" .
 //   • This file — the PumpConnectionLendable conformance and all behavior.
-//   • OmniBLEPumpManager.swift — setState promoted private→internal (one
-//     word) so this file can mutate state; the init-time restore of a
-//     persisted release. Both tagged PODLOAN.
+//   • OmniBLEPumpManager.swift — setState and podComms promoted
+//     private→internal so this file can mutate state and drive the BLE
+//     layer; the init-time restore of a persisted release. All tagged PODLOAN.
+//   • OmniBLEPumpManagerState.swift — podState setter promoted
+//     private(set)→internal(set) for the C5 record truncation. Tagged.
 //   • OmniBLEPumpManagerState.swift — the persisted `podConnectionReleased`
 //     flag (declaration, default, decode, encode, debug line). Tagged.
 //   • PumpManager/PodComms.swift — releaseConnection()/rearmConnection():
